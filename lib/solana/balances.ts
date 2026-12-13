@@ -2,7 +2,7 @@ import { Connection, PublicKey } from "@solana/web3.js";
 
 export type WalletBalances = {
   owner: string;
-  sol: string; // decimal string
+  sol: string; // raw lamports (base units)
   tokens: { mint: string; amount: string; decimals: number }[];
   rpcUrl: string;
 };
@@ -16,7 +16,7 @@ export async function fetchWalletBalances(
   const owner = new PublicKey(address);
 
   const lamports = await conn.getBalance(owner);
-  const sol = (lamports / 1e9).toString();
+  const sol = lamports.toString();
 
   // Dual-program token accounts (token + token-2022)
   const [tokenAccounts, token22Accounts] = await Promise.all([

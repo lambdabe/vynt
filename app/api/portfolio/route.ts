@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   try {
     const balances = await fetchWalletBalances(address, rpcUrl);
     const portfolio = await buildPortfolio(balances.tokens, balances.sol);
-    return NextResponse.json({ address, network: process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "devnet", solNative: { quantity: balances.sol, priceUsd: portfolio.assets.find(a => a.mint === "So11111111111111111111111111111111111111112")?.priceUsd ?? null, valueUsd: portfolio.assets.find(a => a.mint === "So11111111111111111111111111111111111111112")?.valueUsd ?? null }, ...portfolio });
+    return NextResponse.json({ address, network: process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? "devnet", solNative: { quantity: String(Number(balances.sol) / 1e9), priceUsd: portfolio.assets.find(a => a.mint === "So11111111111111111111111111111111111111112")?.priceUsd ?? null, valueUsd: portfolio.assets.find(a => a.mint === "So11111111111111111111111111111111111111112")?.valueUsd ?? null }, ...portfolio });
   } catch (e) {
     const msg = e instanceof Error && e.message.includes("401") ? "Market data credentials rejected." : "Unable to load portfolio data. Please retry.";
     return NextResponse.json({ error: msg }, { status: 502 });
