@@ -44,6 +44,11 @@ export default function Payments() {
       }
       txb.add(createTransferInstruction(fromAta, toAta, publicKey!, baseUnits));
       txb.feePayer = publicKey!;
+      if (!txb.recentBlockhash) {
+        const { blockhash, lastValidBlockHeight: lvb } = await connection.getLatestBlockhash();
+        txb.recentBlockhash = blockhash;
+        txb.lastValidBlockHeight = lvb;
+      }
       const signed = await signTransaction!(txb);
       const sig = await connection.sendRawTransaction(signed.serialize());
       setTx({ phase: "sent", signature: sig });
